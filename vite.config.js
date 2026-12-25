@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Cartiado',
         short_name: 'Cartiado',
-        description: 'Marcador de pontos para F#dinha, Cacheta e Truco.',
+        description: 'Marcador de pontos para F#dinha, Cacheta, Pife e Truco.',
         lang: 'pt-BR',
         start_url: '/',
         scope: '/',

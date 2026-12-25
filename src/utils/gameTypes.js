@@ -1,7 +1,6 @@
 /**
  * Registro dos jogos suportados pelo app. Cada tipo de jogo tem seu próprio
- * conjunto de regras de pontuação e encerramento — hoje só "F#dinha" está
- * implementado, mas novos tipos (ex: Cacheta) entram aqui futuramente.
+ * conjunto de regras de pontuação e encerramento.
  */
 export const GAME_TYPES = [
   {
@@ -15,6 +14,12 @@ export const GAME_TYPES = [
     name: 'Cacheta',
     icon: '🎴',
     tagline: 'Jogue ou passe a rodada. Quem não joga perde 1, quem joga e não bate perde 2.',
+  },
+  {
+    id: 'pife',
+    name: 'Pife',
+    icon: '♣️',
+    tagline: 'Marque quem bateu cada rodada. Valendo dinheiro, o app mostra quem deve pra quem.',
   },
   {
     id: 'truco',

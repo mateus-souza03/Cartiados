@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { calculateRoundScore, applyScoreChange } from '../utils/scoring';
 import { calculateCachetaRound } from '../utils/cachetaScoring';
+import { getPifeLeaders } from '../utils/pifeScoring';
 import { TRUCO_TARGET_SCORE } from '../utils/trucoScoring';
 import { getNextCardsPerRound, getWinner, isGameOver, reorderForRound, rotateToStart } from '../utils/gameRules';
 import { loadGame, saveGame } from '../utils/storage';
@@ -71,6 +72,15 @@ function buildGame(config) {
     };
   }
 
+  if (config.gameType === 'pife') {
+    return {
+      ...base,
+      betting: config.betting,
+      stakeCents: config.stakeCents,
+      winnerId: null,
+    };
+  }
+
   if (config.gameType === 'truco') {
     const trucoPlayers = players.map((p) => ({ ...p, matchWins: 0 }));
     return {
@@ -108,7 +118,9 @@ export function useGame() {
   const playAgain = useCallback(() => {
     setGame((prev) => {
       if (!prev?.finished) return prev;
-      const players = rotateToStart(prev.players, getWinner(prev)?.id);
+      const winner =
+        prev.gameType === 'pife' ? getPifeLeaders(prev.players, prev.history)[0] : getWinner(prev);
+      const players = rotateToStart(prev.players, winner?.id);
       return buildGame({ ...prev, players: players.map((p) => p.name) });
     });
   }, []);
@@ -297,6 +309,33 @@ export function useGame() {
     });
   }, []);
 
+  // ---------- Pife ----------
+
+  const updateStake = useCallback((stakeCents) => {
+    setGame((prev) => ({ ...prev, stakeCents }));
+  }, []);
+
+  const finalizePifeRound = useCallback(() => {
+    setGame((prev) => {
+      if (!prev.winnerId) return prev;
+      const { round, winnerId, stakeCents } = prev;
+      return {
+        ...prev,
+        history: [...prev.history, { round, winnerId, stakeCents }],
+        round: round + 1,
+        winnerId: null,
+      };
+    });
+  }, []);
+
+  const finishPife = useCallback(() => {
+    setGame((prev) => ({ ...prev, finished: true }));
+  }, []);
+
+  const resumePife = useCallback(() => {
+    setGame((prev) => ({ ...prev, finished: false }));
+  }, []);
+
   // ---------- Truco ----------
 
   const addTrucoPoints = useCallback((teamId, points) => {
@@ -349,6 +388,16 @@ export function useGame() {
     setGame((prev) => {
       if (!prev.history.length) return prev;
       const lastEntry = prev.history[prev.history.length - 1];
+
+      if (prev.gameType === 'pife') {
+        return {
+          ...prev,
+          history: prev.history.slice(0, -1),
+          round: lastEntry.round,
+          winnerId: lastEntry.winnerId,
+        };
+      }
+
       const restoredPlayers = prev.players.map((p) => ({
         ...p,
         score: lastEntry.scoresBefore[p.id] ?? p.score,
@@ -431,6 +480,10 @@ export function useGame() {
     setWinner,
     finalizeCachetaRound,
     nextCachetaRound,
+    updateStake,
+    finalizePifeRound,
+    finishPife,
+    resumePife,
     addTrucoPoints,
     reorderPlayers,
     undoLastRound,
