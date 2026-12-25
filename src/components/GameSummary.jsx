@@ -16,9 +16,9 @@ export default function GameSummary({ game, onPlayAgain, onNewGame }) {
 
       <div className="game-over-actions">
         <button type="button" className="btn btn-primary btn-block" onClick={onPlayAgain}>
-          Jogar novamente com os mesmos jogadores
+          Jogar novamente
         </button>
-        <p className="section-hint">🃏 {winner?.name} começa como pé e dá as cartas.</p>
+        <p className="section-hint">🃏 Mesmos jogadores, {winner?.name} começa como pé.</p>
         <button type="button" className="btn btn-secondary btn-block" onClick={onNewGame}>
           Nova partida
         </button>
