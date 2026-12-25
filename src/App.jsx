@@ -6,10 +6,18 @@ import SelectGameType from './pages/SelectGameType';
 import NewGame from './pages/NewGame';
 import Game from './pages/Game';
 import CachetaGame from './pages/CachetaGame';
+import PifeGame from './pages/PifeGame';
+import PifeGameOver from './pages/PifeGameOver';
 import TrucoGame from './pages/TrucoGame';
 import GameOver from './pages/GameOver';
 import Watermark from './components/Watermark';
 import './App.css';
+
+const GAME_PAGES = {
+  cacheta: CachetaGame,
+  pife: PifeGame,
+  truco: TrucoGame,
+};
 
 function initialView(game) {
   if (!game) return 'home';
@@ -62,6 +70,11 @@ function App() {
     setView('game');
   };
 
+  const handleResumePife = () => {
+    gameApi.resumePife();
+    setView('game');
+  };
+
   let content;
 
   if (view === 'new' || confirmNewGame) {
@@ -95,8 +108,7 @@ function App() {
   } else if (view === 'selectGame') {
     content = <SelectGameType onSelect={handleSelectGameType} onBack={goToPreviousGameOrHome} />;
   } else if (view === 'game' && game) {
-    const GamePage =
-      game.gameType === 'cacheta' ? CachetaGame : game.gameType === 'truco' ? TrucoGame : Game;
+    const GamePage = GAME_PAGES[game.gameType] ?? Game;
     content = (
       <GamePage
         game={game}
@@ -108,7 +120,17 @@ function App() {
       />
     );
   } else if (view === 'gameover' && game) {
-    content = <GameOver game={game} onPlayAgain={handlePlayAgain} onNewGame={handleStartOver} />;
+    content =
+      game.gameType === 'pife' ? (
+        <PifeGameOver
+          game={game}
+          onPlayAgain={handlePlayAgain}
+          onNewGame={handleStartOver}
+          onResume={handleResumePife}
+        />
+      ) : (
+        <GameOver game={game} onPlayAgain={handlePlayAgain} onNewGame={handleStartOver} />
+      );
   } else {
     content = (
       <Home

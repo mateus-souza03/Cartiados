@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { END_CONDITIONS, END_CONDITION_LABELS, getMaxCardsPerPlayer } from '../utils/gameRules';
 import { getGameType } from '../utils/gameTypes';
+import { parseMoney } from '../utils/money';
 import NumberStepper from '../components/NumberStepper';
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 12;
@@ -12,6 +13,8 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
   const gameTypeInfo = getGameType(gameType);
   const isCacheta = gameTypeInfo.id === 'cacheta';
   const isTruco = gameTypeInfo.id === 'truco';
+  const isPife = gameTypeInfo.id === 'pife';
+  const usesPoints = !isTruco && !isPife;
 
   const [players, setPlayers] = useState(() =>
     (isTruco ? ['Nós', 'Eles'] : ['', '']).map((name) => ({ id: makeRowId(), name })),
@@ -22,11 +25,13 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
   const [endCondition, setEndCondition] = useState(END_CONDITIONS.LAST_SURVIVOR);
   const [endConditionValue, setEndConditionValue] = useState(10);
   const [allowNegative, setAllowNegative] = useState(false);
+  const [betting, setBetting] = useState(false);
+  const [stake, setStake] = useState('');
   const [error, setError] = useState('');
 
   const needsEndConditionValue =
     !isCacheta &&
-    !isTruco &&
+    usesPoints &&
     (endCondition === END_CONDITIONS.MAX_ROUNDS || endCondition === END_CONDITIONS.TARGET_SCORE);
 
   const canAdd = !isTruco && players.length < MAX_PLAYERS;
@@ -95,14 +100,21 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
       return;
     }
 
+    const stakeCents = isPife && betting ? parseMoney(stake) : 0;
+    if (stakeCents === null) {
+      setError('Informe o valor por rodada, maior que zero. Ex.: 2 ou 2,50.');
+      return;
+    }
+
     setError('');
     onCreate({
       gameType: gameTypeInfo.id,
       players: players.map((p) => p.name.trim()),
-      initialScore: isTruco ? 0 : Number(initialScore),
-      allowNegative: isTruco ? false : allowNegative,
-      endCondition: isTruco ? 'manual' : isCacheta ? END_CONDITIONS.LAST_SURVIVOR : endCondition,
-      endConditionValue: isTruco ? 0 : Number(endConditionValue),
+      initialScore: usesPoints ? Number(initialScore) : 0,
+      allowNegative: usesPoints && allowNegative,
+      endCondition: !usesPoints ? 'manual' : isCacheta ? END_CONDITIONS.LAST_SURVIVOR : endCondition,
+      endConditionValue: usesPoints ? Number(endConditionValue) : 0,
+      ...(isPife && { betting, stakeCents }),
     });
   };
 
@@ -114,7 +126,7 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
       <h1 className="page-title">Nova Partida</h1>
 
       <form onSubmit={handleSubmit} className="form">
-        {!isTruco && (
+        {usesPoints && (
           <div className="field">
             <span>Pontuação inicial</span>
             <NumberStepper label="pontuação inicial" min={0} value={initialScore} onChange={setInitialScore} />
@@ -185,7 +197,7 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
             ))}
         </div>
 
-        {!isCacheta && !isTruco && (
+        {!isCacheta && usesPoints && (
           <p className="section-hint">
             As cartas por rodada são automáticas: começa com 1, sobe até{' '}
             <strong>{getMaxCardsPerPlayer(players.length)}</strong> com {players.length} jogadores (sobrando ao menos 1
@@ -198,6 +210,40 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
             A Cacheta termina quando restar apenas um jogador com pontos. Jogadores com 1 ponto são
             obrigados a jogar a rodada.
           </p>
+        ) : isPife ? (
+          <>
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={betting}
+                onChange={(e) => {
+                  setBetting(e.target.checked);
+                  setError('');
+                }}
+              />
+              <span>Rodada apostada</span>
+            </label>
+            {betting && (
+              <label className="field">
+                <span>Valor por rodada (R$)</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  placeholder="Ex.: 2,00"
+                  value={stake}
+                  onChange={(e) => {
+                    setStake(e.target.value);
+                    setError('');
+                  }}
+                />
+              </label>
+            )}
+            <p className="section-hint">
+              {betting
+                ? 'Quem não bateu paga esse valor a quem bateu. Dá para mudar o valor durante a partida.'
+                : 'Todos jogam todas as rodadas. A partida só termina quando vocês encerrarem.'}
+            </p>
+          </>
         ) : isTruco ? (
           <p className="section-hint">
             Cada mão vale 1, 3, 6, 9 ou 12 pontos. Quem fizer 12 primeiro vence a mão e soma 1 no placar da
@@ -232,7 +278,7 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
           </>
         )}
 
-        {!isTruco && (
+        {usesPoints && (
           <label className="checkbox-field">
             <input
               type="checkbox"
