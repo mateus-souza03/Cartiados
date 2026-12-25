@@ -3,6 +3,7 @@ import GameHeader from '../components/GameHeader';
 import ScoreBoard from '../components/ScoreBoard';
 import CachetaRoundInput, { CACHETA_INPUT_STEPS } from '../components/CachetaRoundInput';
 import CachetaRoundSummary from '../components/CachetaRoundSummary';
+import CachetaDebts from '../components/CachetaDebts';
 import RoundHistory from '../components/RoundHistory';
 import StepIndicator from '../components/StepIndicator';
 import { CACHETA_PHASES } from '../hooks/useGame';
@@ -98,6 +99,7 @@ export default function CachetaGame({ game, actions, theme, onToggleTheme, onVie
       )}
 
       <ScoreBoard players={game.players} />
+      <CachetaDebts game={game} />
       <RoundHistory history={game.history} />
     </div>
   );
