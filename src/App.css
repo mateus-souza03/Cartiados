@@ -1616,16 +1616,16 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .scoreboard-name,
-.pife-debt-line > :first-child {
+.bet-debt-line > :first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.pife-debts {
+.bet-debts {
   margin-bottom: 20px;
 }
 
-.pife-debt-list {
+.bet-debt-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -1634,7 +1634,7 @@ input[type='number']::-webkit-outer-spin-button {
   gap: 8px;
 }
 
-.pife-debt-card {
+.bet-debt-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-md);
@@ -1642,26 +1642,39 @@ input[type='number']::-webkit-outer-spin-button {
   box-shadow: var(--shadow-sm);
 }
 
-.pife-debt-line {
+.bet-debt-line {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 4px 0;
 }
 
-.pife-debt-line > :last-child {
+.bet-debt-line > :last-child {
   white-space: nowrap;
 }
 
-.pife-debt-head > span {
+.bet-debt-head > span {
   font-size: 13px;
   color: var(--text-muted);
 }
 
-.pife-debt-head > strong:only-child {
+.bet-debt-head > strong:only-child {
   white-space: normal;
 }
 
 .pife-history-entry {
   grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.bet-stake-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.confirm-banner .field + .section-hint {
+  margin-top: 10px;
+  font-weight: 500;
 }

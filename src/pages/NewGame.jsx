@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { END_CONDITIONS, END_CONDITION_LABELS, getMaxCardsPerPlayer } from '../utils/gameRules';
 import { getGameType } from '../utils/gameTypes';
 import { parseMoney } from '../utils/money';
+import BetFields from '../components/BetFields';
 import NumberStepper from '../components/NumberStepper';
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 12;
@@ -14,6 +15,7 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
   const isCacheta = gameTypeInfo.id === 'cacheta';
   const isTruco = gameTypeInfo.id === 'truco';
   const isPife = gameTypeInfo.id === 'pife';
+  const canBet = isPife || isCacheta;
   const usesPoints = !isTruco && !isPife;
 
   const [players, setPlayers] = useState(() =>
@@ -28,6 +30,19 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
   const [betting, setBetting] = useState(false);
   const [stake, setStake] = useState('');
   const [error, setError] = useState('');
+
+  const betProps = {
+    betting,
+    stake,
+    onBettingChange: (value) => {
+      setBetting(value);
+      setError('');
+    },
+    onStakeChange: (value) => {
+      setStake(value);
+      setError('');
+    },
+  };
 
   const needsEndConditionValue =
     !isCacheta &&
@@ -95,14 +110,18 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
       setError('A pontuação inicial não pode ser negativa.');
       return;
     }
+    if (isCacheta && betting && initialScore < 1) {
+      setError('Para apostar, a pontuação inicial precisa ser de pelo menos 1.');
+      return;
+    }
     if (needsEndConditionValue && (!endConditionValue || endConditionValue < 1)) {
       setError('Informe um valor válido para a condição de encerramento.');
       return;
     }
 
-    const stakeCents = isPife && betting ? parseMoney(stake) : 0;
+    const stakeCents = canBet && betting ? parseMoney(stake) : 0;
     if (stakeCents === null) {
-      setError('Informe o valor por rodada, maior que zero. Ex.: 2 ou 2,50.');
+      setError('Informe o valor da aposta, maior que zero. Ex.: 2 ou 2,50.');
       return;
     }
 
@@ -114,7 +133,7 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
       allowNegative: usesPoints && allowNegative,
       endCondition: !usesPoints ? 'manual' : isCacheta ? END_CONDITIONS.LAST_SURVIVOR : endCondition,
       endConditionValue: usesPoints ? Number(endConditionValue) : 0,
-      ...(isPife && { betting, stakeCents }),
+      ...(canBet && { betting, stakeCents }),
     });
   };
 
@@ -206,38 +225,17 @@ export default function NewGame({ gameType, onCreate, onCancel }) {
         )}
 
         {isCacheta ? (
-          <p className="section-hint">
-            A Cacheta termina quando restar apenas um jogador com pontos. Jogadores com 1 ponto são
-            obrigados a jogar a rodada.
-          </p>
+          <>
+            <BetFields label="Partida apostada" stakeLabel="Valor por partida (R$)" {...betProps} />
+            <p className="section-hint">
+              A Cacheta termina quando restar apenas um jogador com pontos. Jogadores com 1 ponto são
+              obrigados a jogar a rodada.
+              {betting && ' No fim, cada um dos outros paga o valor da aposta ao vencedor.'}
+            </p>
+          </>
         ) : isPife ? (
           <>
-            <label className="checkbox-field">
-              <input
-                type="checkbox"
-                checked={betting}
-                onChange={(e) => {
-                  setBetting(e.target.checked);
-                  setError('');
-                }}
-              />
-              <span>Rodada apostada</span>
-            </label>
-            {betting && (
-              <label className="field">
-                <span>Valor por rodada (R$)</span>
-                <input
-                  type="text"
-                  inputMode="decimal"
-                  placeholder="Ex.: 2,00"
-                  value={stake}
-                  onChange={(e) => {
-                    setStake(e.target.value);
-                    setError('');
-                  }}
-                />
-              </label>
-            )}
+            <BetFields label="Rodada apostada" stakeLabel="Valor por rodada (R$)" {...betProps} />
             <p className="section-hint">
               {betting
                 ? 'Quem não bateu paga esse valor a quem bateu. Dá para mudar o valor durante a partida.'

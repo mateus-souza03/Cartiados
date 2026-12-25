@@ -3,9 +3,12 @@ import GameHeader from '../components/GameHeader';
 import ScoreBoard from '../components/ScoreBoard';
 import CachetaRoundInput, { CACHETA_INPUT_STEPS } from '../components/CachetaRoundInput';
 import CachetaRoundSummary from '../components/CachetaRoundSummary';
+import BetStake from '../components/BetStake';
+import CachetaDebts from '../components/CachetaDebts';
 import RoundHistory from '../components/RoundHistory';
 import StepIndicator from '../components/StepIndicator';
 import { CACHETA_PHASES } from '../hooks/useGame';
+import { formatMoney } from '../utils/money';
 import { getRoundDealer, getRoundStarterAfterDealer, rotateToStart } from '../utils/gameRules';
 
 const STEPS = ['Quem joga', 'Quem bateu', 'Placar'];
@@ -61,6 +64,17 @@ export default function CachetaGame({ game, actions, theme, onToggleTheme, onVie
         </div>
       )}
 
+      {game.betting && (
+        <BetStake
+          stakeCents={game.stakeCents}
+          label={`Valendo ${formatMoney(game.stakeCents)} por jogador`}
+          detail={`Vencedor leva ${formatMoney(game.stakeCents * (game.players.length - 1))}`}
+          editLabel="Novo valor da partida (R$)"
+          editHint="Vale para esta partida e as próximas. Depois da primeira rodada, o valor fica travado."
+          onChange={game.history.length === 0 ? actions.updateStake : undefined}
+        />
+      )}
+
       <StepIndicator steps={STEPS} current={game.phase === CACHETA_PHASES.SUMMARY ? 2 : currentInputStep} />
 
       {game.phase === CACHETA_PHASES.ROUND && (
@@ -88,6 +102,7 @@ export default function CachetaGame({ game, actions, theme, onToggleTheme, onVie
       )}
 
       <ScoreBoard players={game.players} />
+      <CachetaDebts game={game} />
       <RoundHistory history={game.history} />
     </div>
   );

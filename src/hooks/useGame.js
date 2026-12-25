@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { calculateRoundScore, applyScoreChange } from '../utils/scoring';
+import { getCachetaBets } from '../utils/betting';
 import { calculateCachetaRound } from '../utils/cachetaScoring';
 import { getPifeLeaders } from '../utils/pifeScoring';
 import { TRUCO_TARGET_SCORE } from '../utils/trucoScoring';
@@ -43,8 +44,8 @@ function createParticipationDraft(players) {
 }
 
 function buildGame(config) {
-  const players = config.players.map((name) => ({
-    id: makeId(),
+  const players = config.players.map(({ id, name }) => ({
+    id: id ?? makeId(),
     name,
     score: config.initialScore,
   }));
@@ -58,6 +59,8 @@ function buildGame(config) {
     allowNegative: config.allowNegative,
     endCondition: config.endCondition,
     endConditionValue: config.endConditionValue,
+    betting: config.betting ?? false,
+    stakeCents: config.stakeCents ?? 0,
     round: 1,
     history: [],
     finished: false,
@@ -69,14 +72,13 @@ function buildGame(config) {
       phase: CACHETA_PHASES.ROUND,
       participation: createParticipationDraft(players),
       winnerId: null,
+      pastBets: config.pastBets ?? [],
     };
   }
 
   if (config.gameType === 'pife') {
     return {
       ...base,
-      betting: config.betting,
-      stakeCents: config.stakeCents,
       winnerId: null,
     };
   }
@@ -108,12 +110,13 @@ export function useGame() {
   }, [game]);
 
   const createGame = useCallback((config) => {
-    setGame(buildGame(config));
+    setGame(buildGame({ ...config, players: config.players.map((name) => ({ name })) }));
   }, []);
 
   /**
    * Revanche: mesmas regras e mesma ordem de mesa, com o placar zerado e o
    * vencedor da partida anterior como pé (o primeiro da lista é o pé da rodada 1).
+   * Os jogadores mantêm o id para as apostas da Cacheta acumularem entre partidas.
    */
   const playAgain = useCallback(() => {
     setGame((prev) => {
@@ -121,7 +124,8 @@ export function useGame() {
       const winner =
         prev.gameType === 'pife' ? getPifeLeaders(prev.players, prev.history)[0] : getWinner(prev);
       const players = rotateToStart(prev.players, winner?.id);
-      return buildGame({ ...prev, players: players.map((p) => p.name) });
+      const pastBets = prev.gameType === 'cacheta' ? getCachetaBets(prev) : undefined;
+      return buildGame({ ...prev, players, pastBets });
     });
   }, []);
 
@@ -311,10 +315,6 @@ export function useGame() {
 
   // ---------- Pife ----------
 
-  const updateStake = useCallback((stakeCents) => {
-    setGame((prev) => ({ ...prev, stakeCents }));
-  }, []);
-
   const finalizePifeRound = useCallback(() => {
     setGame((prev) => {
       if (!prev.winnerId) return prev;
@@ -379,6 +379,10 @@ export function useGame() {
   }, []);
 
   // ---------- Comuns ----------
+
+  const updateStake = useCallback((stakeCents) => {
+    setGame((prev) => ({ ...prev, stakeCents }));
+  }, []);
 
   const reorderPlayers = useCallback((playOrderIds) => {
     setGame((prev) => ({ ...prev, players: reorderForRound(prev.players, prev.round, playOrderIds) }));

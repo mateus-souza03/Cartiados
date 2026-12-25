@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import GameHeader from '../components/GameHeader';
-import PifeStake from '../components/PifeStake';
+import BetStake from '../components/BetStake';
 import PifeRoundInput from '../components/PifeRoundInput';
 import PifeScoreBoard from '../components/PifeScoreBoard';
-import PifeDebts from '../components/PifeDebts';
+import BetDebts from '../components/BetDebts';
 import PifeHistory from '../components/PifeHistory';
+import { formatMoney } from '../utils/money';
 import { getPifePlayOrder } from '../utils/pifeScoring';
 
 export default function PifeGame({ game, actions, theme, onToggleTheme, onViewFinalResult, onNewGame }) {
@@ -51,7 +52,15 @@ export default function PifeGame({ game, actions, theme, onToggleTheme, onViewFi
         </div>
       )}
 
-      {game.betting && <PifeStake stakeCents={game.stakeCents} onChange={actions.updateStake} />}
+      {game.betting && (
+        <BetStake
+          stakeCents={game.stakeCents}
+          label={`Valendo ${formatMoney(game.stakeCents)} por jogador`}
+          editLabel="Novo valor por rodada (R$)"
+          editHint="Vale desta rodada em diante. As anteriores não mudam."
+          onChange={actions.updateStake}
+        />
+      )}
 
       <PifeRoundInput
         key={game.round}
@@ -63,7 +72,7 @@ export default function PifeGame({ game, actions, theme, onToggleTheme, onViewFi
       />
 
       <PifeScoreBoard game={game} />
-      {game.betting && <PifeDebts game={game} />}
+      {game.betting && <BetDebts players={game.players} bets={game.history} />}
       <PifeHistory game={game} />
 
       {hasRounds && (

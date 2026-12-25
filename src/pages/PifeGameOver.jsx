@@ -1,6 +1,6 @@
 import Fireworks from '../components/Fireworks';
 import PifeScoreBoard from '../components/PifeScoreBoard';
-import PifeDebts from '../components/PifeDebts';
+import BetDebts from '../components/BetDebts';
 import PifeHistory from '../components/PifeHistory';
 import { getPifeLeaders } from '../utils/pifeScoring';
 
@@ -19,7 +19,7 @@ export default function PifeGameOver({ game, onPlayAgain, onNewGame, onResume })
         </div>
       </div>
 
-      {game.betting && <PifeDebts game={game} />}
+      {game.betting && <BetDebts players={game.players} bets={game.history} />}
       <PifeScoreBoard game={game} />
       <PifeHistory game={game} />
 
