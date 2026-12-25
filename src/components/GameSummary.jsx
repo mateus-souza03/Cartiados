@@ -20,7 +20,7 @@ export default function GameSummary({ game, onPlayAgain, onNewGame }) {
         </button>
         <p className="section-hint">
           🃏 Mesmos jogadores, {winner?.name} começa como pé.
-          {game.betting && ' As dívidas continuam somando.'}
+          {game.betting && ' As dívidas continuam somando e dá para mudar o valor.'}
         </p>
         <button type="button" className="btn btn-secondary btn-block" onClick={onNewGame}>
           Nova partida

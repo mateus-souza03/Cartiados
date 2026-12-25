@@ -315,10 +315,6 @@ export function useGame() {
 
   // ---------- Pife ----------
 
-  const updateStake = useCallback((stakeCents) => {
-    setGame((prev) => ({ ...prev, stakeCents }));
-  }, []);
-
   const finalizePifeRound = useCallback(() => {
     setGame((prev) => {
       if (!prev.winnerId) return prev;
@@ -383,6 +379,10 @@ export function useGame() {
   }, []);
 
   // ---------- Comuns ----------
+
+  const updateStake = useCallback((stakeCents) => {
+    setGame((prev) => ({ ...prev, stakeCents }));
+  }, []);
 
   const reorderPlayers = useCallback((playOrderIds) => {
     setGame((prev) => ({ ...prev, players: reorderForRound(prev.players, prev.round, playOrderIds) }));

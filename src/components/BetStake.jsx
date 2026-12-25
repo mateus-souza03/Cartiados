@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { formatMoney, parseMoney, toMoneyInput } from '../utils/money';
+import { parseMoney, toMoneyInput } from '../utils/money';
 
-export default function PifeStake({ stakeCents, onChange }) {
+/** Valor da aposta. Sem `onChange`, o valor fica travado (só leitura). */
+export default function BetStake({ stakeCents, label, detail, editLabel, editHint, onChange }) {
   const [draft, setDraft] = useState(null);
   const [error, setError] = useState('');
 
@@ -21,13 +22,18 @@ export default function PifeStake({ stakeCents, onChange }) {
     close();
   };
 
-  if (draft === null) {
+  if (draft === null || !onChange) {
     return (
       <div className="round-cards-row">
-        <span className="round-cards-label">💰 Valendo {formatMoney(stakeCents)} por jogador</span>
-        <button type="button" className="link-button" onClick={() => setDraft(toMoneyInput(stakeCents))}>
-          Mudar valor
-        </button>
+        <span className="round-cards-label">
+          💰 {label}
+          {detail && <span className="bet-stake-detail">{detail}</span>}
+        </span>
+        {onChange && (
+          <button type="button" className="link-button" onClick={() => setDraft(toMoneyInput(stakeCents))}>
+            Mudar valor
+          </button>
+        )}
       </div>
     );
   }
@@ -35,7 +41,7 @@ export default function PifeStake({ stakeCents, onChange }) {
   return (
     <form className="confirm-banner" onSubmit={handleSubmit}>
       <label className="field">
-        <span>Novo valor por rodada (R$)</span>
+        <span>{editLabel}</span>
         <input
           type="text"
           inputMode="decimal"
@@ -48,7 +54,7 @@ export default function PifeStake({ stakeCents, onChange }) {
           }}
         />
       </label>
-      <p className="section-hint">Vale desta rodada em diante. As anteriores não mudam.</p>
+      <p className="section-hint">{editHint}</p>
       {error && <p className="form-error">{error}</p>}
       <div className="confirm-actions">
         <button type="submit" className="btn btn-primary">

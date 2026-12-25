@@ -1665,3 +1665,16 @@ input[type='number']::-webkit-outer-spin-button {
 .pife-history-entry {
   grid-template-columns: auto minmax(0, 1fr) auto;
 }
+
+.bet-stake-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.confirm-banner .field + .section-hint {
+  margin-top: 10px;
+  font-weight: 500;
+}
