@@ -57,6 +57,11 @@ function App() {
     setView('selectGame');
   };
 
+  const handlePlayAgain = () => {
+    gameApi.playAgain();
+    setView('game');
+  };
+
   let content;
 
   if (view === 'new' || confirmNewGame) {
@@ -103,7 +108,7 @@ function App() {
       />
     );
   } else if (view === 'gameover' && game) {
-    content = <GameOver game={game} onNewGame={handleStartOver} />;
+    content = <GameOver game={game} onPlayAgain={handlePlayAgain} onNewGame={handleStartOver} />;
   } else {
     content = (
       <Home
