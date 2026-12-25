@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { calculateRoundScore, applyScoreChange } from '../utils/scoring';
 import { calculateCachetaRound } from '../utils/cachetaScoring';
 import { TRUCO_TARGET_SCORE } from '../utils/trucoScoring';
-import { getNextCardsPerRound, isGameOver, reorderForRound } from '../utils/gameRules';
+import { getNextCardsPerRound, getWinner, isGameOver, reorderForRound, rotateToStart } from '../utils/gameRules';
 import { loadGame, saveGame } from '../utils/storage';
 
 export const PHASES = {
@@ -41,6 +41,55 @@ function createParticipationDraft(players) {
   return participation;
 }
 
+function buildGame(config) {
+  const players = config.players.map((name) => ({
+    id: makeId(),
+    name,
+    score: config.initialScore,
+  }));
+
+  const base = {
+    id: makeId(),
+    createdAt: Date.now(),
+    gameType: config.gameType,
+    players,
+    initialScore: config.initialScore,
+    allowNegative: config.allowNegative,
+    endCondition: config.endCondition,
+    endConditionValue: config.endConditionValue,
+    round: 1,
+    history: [],
+    finished: false,
+  };
+
+  if (config.gameType === 'cacheta') {
+    return {
+      ...base,
+      phase: CACHETA_PHASES.ROUND,
+      participation: createParticipationDraft(players),
+      winnerId: null,
+    };
+  }
+
+  if (config.gameType === 'truco') {
+    const trucoPlayers = players.map((p) => ({ ...p, matchWins: 0 }));
+    return {
+      ...base,
+      players: trucoPlayers,
+      phase: TRUCO_PHASES.ROUND,
+    };
+  }
+
+  return {
+    ...base,
+    cardsPerRound: 1,
+    cardsDirection: 'up',
+    phase: PHASES.DECLARATION,
+    declarations: createInitialDrafts(players),
+    results: {},
+  };
+}
+
 export function useGame() {
   const [game, setGame] = useState(() => loadGame());
 
@@ -49,53 +98,18 @@ export function useGame() {
   }, [game]);
 
   const createGame = useCallback((config) => {
-    const players = config.players.map((name) => ({
-      id: makeId(),
-      name,
-      score: config.initialScore,
-    }));
+    setGame(buildGame(config));
+  }, []);
 
-    const base = {
-      id: makeId(),
-      createdAt: Date.now(),
-      gameType: config.gameType,
-      players,
-      initialScore: config.initialScore,
-      allowNegative: config.allowNegative,
-      endCondition: config.endCondition,
-      endConditionValue: config.endConditionValue,
-      round: 1,
-      history: [],
-      finished: false,
-    };
-
-    if (config.gameType === 'cacheta') {
-      setGame({
-        ...base,
-        phase: CACHETA_PHASES.ROUND,
-        participation: createParticipationDraft(players),
-        winnerId: null,
-      });
-      return;
-    }
-
-    if (config.gameType === 'truco') {
-      const trucoPlayers = players.map((p) => ({ ...p, matchWins: 0 }));
-      setGame({
-        ...base,
-        players: trucoPlayers,
-        phase: TRUCO_PHASES.ROUND,
-      });
-      return;
-    }
-
-    setGame({
-      ...base,
-      cardsPerRound: 1,
-      cardsDirection: 'up',
-      phase: PHASES.DECLARATION,
-      declarations: createInitialDrafts(players),
-      results: {},
+  /**
+   * Revanche: mesmas regras e mesma ordem de mesa, com o placar zerado e o
+   * vencedor da partida anterior como pé (o primeiro da lista é o pé da rodada 1).
+   */
+  const playAgain = useCallback(() => {
+    setGame((prev) => {
+      if (!prev?.finished) return prev;
+      const players = rotateToStart(prev.players, getWinner(prev)?.id);
+      return buildGame({ ...prev, players: players.map((p) => p.name) });
     });
   }, []);
 
@@ -404,6 +418,7 @@ export function useGame() {
   return {
     game,
     createGame,
+    playAgain,
     updateDeclaration,
     updateCardsPerRound,
     confirmDeclarations,

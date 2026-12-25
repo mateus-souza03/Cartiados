@@ -1,7 +1,7 @@
 import { getWinner } from '../utils/gameRules';
 import Fireworks from './Fireworks';
 
-export default function GameSummary({ game, onNewGame }) {
+export default function GameSummary({ game, onPlayAgain, onNewGame }) {
   const winner = getWinner(game);
 
   return (
@@ -14,9 +14,15 @@ export default function GameSummary({ game, onNewGame }) {
         <p className="winner-name">{winner?.name}</p>
       </div>
 
-      <button type="button" className="btn btn-primary btn-block" onClick={onNewGame}>
-        Nova partida
-      </button>
+      <div className="game-over-actions">
+        <button type="button" className="btn btn-primary btn-block" onClick={onPlayAgain}>
+          Jogar novamente
+        </button>
+        <p className="section-hint">🃏 Mesmos jogadores, {winner?.name} começa como pé.</p>
+        <button type="button" className="btn btn-secondary btn-block" onClick={onNewGame}>
+          Nova partida
+        </button>
+      </div>
     </div>
   );
 }
