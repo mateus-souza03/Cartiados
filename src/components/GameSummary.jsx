@@ -18,7 +18,7 @@ export default function GameSummary({ game, onPlayAgain, onNewGame }) {
         <button type="button" className="btn btn-primary btn-block" onClick={onPlayAgain}>
           Jogar novamente
         </button>
-        <p className="section-hint">🃏 Mesmos jogadores, {winner?.name} começa como pé.</p>
+        <p className="section-hint">🃏 Mesmos jogadores, {winner?.name} começa como pé.{game.betting && ' As contas são zeradas: acertem antes.'}</p>
         <button type="button" className="btn btn-secondary btn-block" onClick={onNewGame}>
           Nova partida
         </button>

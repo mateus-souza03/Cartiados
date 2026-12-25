@@ -6,6 +6,7 @@ import CachetaRoundSummary from '../components/CachetaRoundSummary';
 import RoundHistory from '../components/RoundHistory';
 import StepIndicator from '../components/StepIndicator';
 import { CACHETA_PHASES } from '../hooks/useGame';
+import { formatMoney } from '../utils/money';
 import { getRoundDealer, getRoundStarterAfterDealer, rotateToStart } from '../utils/gameRules';
 
 const STEPS = ['Quem joga', 'Quem bateu', 'Placar'];
@@ -58,6 +59,15 @@ export default function CachetaGame({ game, actions, theme, onToggleTheme, onVie
               Cancelar
             </button>
           </div>
+        </div>
+      )}
+
+      {game.betting && (
+        <div className="round-cards-row">
+          <span className="round-cards-label">💰 Valendo {formatMoney(game.stakeCents)}</span>
+          <span className="badge badge-small">
+            Vencedor leva {formatMoney(game.stakeCents * (game.players.length - 1))}
+          </span>
         </div>
       )}
 

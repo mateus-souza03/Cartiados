@@ -3,7 +3,7 @@ import GameHeader from '../components/GameHeader';
 import PifeStake from '../components/PifeStake';
 import PifeRoundInput from '../components/PifeRoundInput';
 import PifeScoreBoard from '../components/PifeScoreBoard';
-import PifeDebts from '../components/PifeDebts';
+import BetDebts from '../components/BetDebts';
 import PifeHistory from '../components/PifeHistory';
 import { getPifePlayOrder } from '../utils/pifeScoring';
 
@@ -63,7 +63,7 @@ export default function PifeGame({ game, actions, theme, onToggleTheme, onViewFi
       />
 
       <PifeScoreBoard game={game} />
-      {game.betting && <PifeDebts game={game} />}
+      {game.betting && <BetDebts players={game.players} bets={game.history} />}
       <PifeHistory game={game} />
 
       {hasRounds && (

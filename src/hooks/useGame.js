@@ -58,6 +58,8 @@ function buildGame(config) {
     allowNegative: config.allowNegative,
     endCondition: config.endCondition,
     endConditionValue: config.endConditionValue,
+    betting: config.betting ?? false,
+    stakeCents: config.stakeCents ?? 0,
     round: 1,
     history: [],
     finished: false,
@@ -75,8 +77,6 @@ function buildGame(config) {
   if (config.gameType === 'pife') {
     return {
       ...base,
-      betting: config.betting,
-      stakeCents: config.stakeCents,
       winnerId: null,
     };
   }
